@@ -54,3 +54,15 @@ output_path = "~/.config/noctalia/colores-apps/pywalfox-fondo.json"
 [theme.templates.user.discord-fondo]
 input_path = "~/.config/noctalia/plantillas/discord.css"
 output_path = "~/.config/noctalia/colores-apps/discord-fondo.css"
+
+[theme.templates.user.vscode-fondo]
+input_path = "~/.config/noctalia/plantillas/vscode.json"
+output_path = "~/.config/noctalia/colores-apps/vscode-fondo.json"
+
+[theme.templates.user.rmpc-fondo]
+input_path = "~/.config/noctalia/plantillas/rmpc.ron"
+output_path = "~/.config/rmpc/themes/noctalia.ron"
+
+[theme.templates.user.karaoke-fondo]
+input_path = "~/.config/noctalia/plantillas/karaoke.json"
+output_path = "~/.config/karaoke/colores.json"

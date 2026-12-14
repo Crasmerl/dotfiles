@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+# Recuadro flotante para el traductor (traducir-zona): se ajusta al tamaño del texto,
+# va por encima de todo (también del juego) sin quitarle el teclado, y se cierra
+# solo o con un clic. Colores sacados del tema de Noctalia.
+#
+# Uso: traductor-ventana "traducción" ["texto original"] [segundos]
+
+import json
+import os
+import signal
+import sys
+from ctypes import CDLL
+
+CDLL("libgtk4-layer-shell.so")  # tiene que cargarse antes que GTK
+
+import gi
+gi.require_version("Gtk", "4.0")
+gi.require_version("Gtk4LayerShell", "1.0")
+from gi.repository import Gtk, Gdk, GLib, Gtk4LayerShell as Capa
+
+PIDFILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "traductor-ventana.pid")
+
+traduccion = sys.argv[1] if len(sys.argv) > 1 else ""
+original = sys.argv[2] if len(sys.argv) > 2 else ""
+segundos = int(sys.argv[3]) if len(sys.argv) > 3 else 15
+
+# Solo un recuadro a la vez: cierra el anterior si sigue abierto
+try:
+    with open(PIDFILE) as f:
+        os.kill(int(f.read()), signal.SIGTERM)
+except (OSError, ValueError):
+    pass
+with open(PIDFILE, "w") as f:
+    f.write(str(os.getpid()))
+
+colores = {"mSurface": "#13140f", "mOnSurface": "#e4e3da", "mPrimary": "#b9d166",
+           "mOnSurfaceVariant": "#c7c8b8", "mOutline": "#46483c"}
+try:
+    with open(os.path.expanduser("~/.config/noctalia/colors.json")) as f:
+        colores.update(json.load(f))
+except (OSError, ValueError):
+    pass
+
+CSS = f"""
+window {{ background: transparent; }}
+.caja {{
+    background: alpha({colores['mSurface']}, 0.94);
+    border: 2px solid {colores['mPrimary']};
+    border-radius: 14px;
+    padding: 14px 18px;
+}}
+.titulo {{ color: {colores['mPrimary']}; font-weight: bold; font-size: 12pt; }}
+.traduccion {{ color: {colores['mOnSurface']}; font-size: 14pt; }}
+.original {{ color: {colores['mOnSurfaceVariant']}; font-size: 10pt; font-style: italic; }}
+.separador {{ background: {colores['mOutline']}; min-height: 1px; }}
+"""
+
+
+def al_activar(app):
+    win = Gtk.ApplicationWindow(application=app)
+    Capa.init_for_window(win)
+    Capa.set_namespace(win, "traductor")
+    Capa.set_layer(win, Capa.Layer.OVERLAY)
+    Capa.set_keyboard_mode(win, Capa.KeyboardMode.NONE)  # el juego no pierde el teclado
+    Capa.set_anchor(win, Capa.Edge.TOP, True)
+    Capa.set_anchor(win, Capa.Edge.RIGHT, True)
+    Capa.set_margin(win, Capa.Edge.TOP, 50)
+    Capa.set_margin(win, Capa.Edge.RIGHT, 16)
+
+    proveedor = Gtk.CssProvider()
+    proveedor.load_from_string(CSS)
+    Gtk.StyleContext.add_provider_for_display(
+        Gdk.Display.get_default(), proveedor, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    caja = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+    caja.add_css_class("caja")
+
+    titulo = Gtk.Label(label="Traducción  ·  clic para cerrar", xalign=0)
+    titulo.add_css_class("titulo")
+    caja.append(titulo)
+
+    def etiqueta(texto, clase):
+        l = Gtk.Label(label=texto, xalign=0, wrap=True, selectable=False)
+        l.set_max_width_chars(60)  # ancho máximo; si el texto es corto, el recuadro es pequeño
+        l.add_css_class(clase)
+        return l
+
+    caja.append(etiqueta(traduccion, "traduccion"))
+    if original:
+        sep = Gtk.Box()
+        sep.add_css_class("separador")
+        caja.append(sep)
+        caja.append(etiqueta(original, "original"))
+
+    clic = Gtk.GestureClick()
+    clic.connect("pressed", lambda *a: app.quit())
+    caja.add_controller(clic)
+
+    win.set_child(caja)
+    win.present()
+    GLib.timeout_add_seconds(segundos, app.quit)
+
+
+app = Gtk.Application(application_id=None)
+app.connect("activate", al_activar)
+signal.signal(signal.SIGTERM, lambda *a: GLib.idle_add(app.quit))
+try:
+    app.run([])
+finally:
+    try:
+        with open(PIDFILE) as f:
+            if f.read() == str(os.getpid()):
+                os.remove(PIDFILE)
+    except OSError:
+        pass

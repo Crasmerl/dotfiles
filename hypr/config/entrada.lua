@@ -13,7 +13,7 @@ hl.config({
             natural_scroll = true,
         },
         tablet = {
-            output = "HDMI-A-1", -- el lápiz de la XP-Pen solo en su pantalla
+            output = "desc:UGD Artist 12 pro", -- el lápiz solo en la pantalla de la XP-Pen (por modelo)
         },
     },
 })

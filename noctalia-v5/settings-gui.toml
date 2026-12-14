@@ -1,7 +1,7 @@
-config_version = 14
+config_version = 20
 
 [accessibility]
-ui_scale = 0.85000000521540642
+ui_scale = 0.8500000052154064
 
 [bar]
 order = [ "main" ]
@@ -9,12 +9,51 @@ order = [ "main" ]
     [bar.main]
     capsule = true
     capsule_opacity = 0.669999985024333
+    center = [ "ps_center_l", "active_window", "media", "letras", "ps_center_r" ]
     compositor_blur = false
     contact_shadow = true
+    end = [
+        "tray",
+        "group:g1",
+        "ventiladores",
+        "rei",
+        "group:g2",
+        "brightness",
+        "fondo-video",
+        "herramientas",
+        "clock",
+        "privacy",
+        "notifications",
+        "battery",
+        "ps_end"
+    ]
     padding = 11
-    scale = 0.80000000447034836
+    scale = 0.64
     shadow = false
-    thickness = 22
+    start = [ "spacer_2", "session", "workspaces", "actualizaciones", "atajos", "cat", "bar" ]
+    thickness = 18
+
+        [[bar.main.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        border_width = 1.0
+        enabled = true
+        fill = "surface_container"
+        id = "g2"
+        members = [ "volume", "airpods" ]
+        opacity = 0.6699999570846558
+        padding = 6.0
+
+        [[bar.main.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        border_width = 1.0
+        enabled = true
+        fill = "surface_container"
+        id = "g1"
+        members = [ "cpu", "temperatura" ]
+        opacity = 0.6699999570846558
+        padding = 6.0
 
 [battery]
 warning_threshold = 15
@@ -22,7 +61,19 @@ warning_threshold = 15
     [battery.device."/org/freedesktop/UPower/devices/mouse_hidpp_battery_0"]
     warning_threshold = 10
 
+[calendar]
+enabled = true
+
+
 [control_center]
+shortcuts = [
+    { type = "bluetooth" },
+    { type = "caffeine" },
+    { type = "nightlight" },
+    { type = "notification" },
+    { type = "power_profile" },
+    { type = "noctalia/wallhaven:shortcut" }
+]
 width = 600
 
 [desktop_widgets]
@@ -37,33 +88,33 @@ widget_order = [ "reloj", "tiempo", "musica" ]
     [desktop_widgets.widget.musica]
     box_height = 0.0
     box_width = 0.0
-    cx = 160.0
-    cy = 200.0
+    cx = 128.0
+    cy = 160.0
     output = "eDP-1"
-    placement_height = 1080.0
-    placement_width = 1920.0
+    placement_height = 864.0
+    placement_width = 1536.0
     rotation = 0.0
     type = "media_player"
 
         [desktop_widgets.widget.musica.settings]
         background = true
-        background_opacity = 0.10000000000000001
+        background_opacity = 0.1
         hide_when_no_media = true
 
     [desktop_widgets.widget.reloj]
     box_height = 80.0
     box_width = 144.0
-    cx = 88.0
-    cy = 84.0
+    cx = 70.4000015258789
+    cy = 67.20000457763672
     output = "eDP-1"
-    placement_height = 1080.0
-    placement_width = 1920.0
+    placement_height = 864.0
+    placement_width = 1536.0
     rotation = 0.0
     type = "clock"
 
         [desktop_widgets.widget.reloj.settings]
         background = true
-        background_opacity = 0.10000000000000001
+        background_opacity = 0.1
         font_family = "SpaceMono Nerd Font"
         format = """{:%H:%M
 %e %B %Y}"""
@@ -71,17 +122,17 @@ widget_order = [ "reloj", "tiempo", "musica" ]
     [desktop_widgets.widget.tiempo]
     box_height = 80.0
     box_width = 128.0
-    cx = 235.04998779296875
-    cy = 84.0
+    cx = 188.0399932861328
+    cy = 67.20000457763672
     output = "eDP-1"
-    placement_height = 1080.0
-    placement_width = 1920.0
+    placement_height = 864.0
+    placement_width = 1536.0
     rotation = 0.0
     type = "weather"
 
         [desktop_widgets.widget.tiempo.settings]
         background = true
-        background_opacity = 0.10000000000000001
+        background_opacity = 0.1
 
 [dock]
 auto_hide = true
@@ -97,26 +148,26 @@ show_dots = true
 [lockscreen_widgets]
 enabled = false
 schema_version = 2
-widget_order = [ "lockscreen-login-box@eDP-1" ]
+widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-3", "lockscreen-login-box@DP-1" ]
 
     [lockscreen_widgets.grid]
     cell_size = 16
     major_interval = 4
     visible = true
 
-    [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-1"]
     box_height = 196.0
     box_width = 810.0
-    cx = 960.0
-    cy = 898.0
-    output = "eDP-1"
-    placement_height = 1080.0
-    placement_width = 1920.0
+    cx = 640.0
+    cy = 538.0
+    output = "DP-1"
+    placement_height = 720.0
+    placement_width = 1280.0
     rotation = 0.0
     type = "login_box"
 
-        [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
-        background_color = "surface_variant"
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-1".settings]
+        background_color = "surface_container"
         background_opacity = 0.88
         background_radius = 12.0
         center_password_text = false
@@ -127,9 +178,96 @@ widget_order = [ "lockscreen-login-box@eDP-1" ]
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-3"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 640.0
+    cy = 538.0
+    output = "DP-3"
+    placement_height = 720.0
+    placement_width = 1280.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-3".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 768.0
+    cy = 718.4000244140625
+    output = "eDP-1"
+    placement_height = 864.0
+    placement_width = 1536.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+[plugin_settings."alexander/screen-toolkit"]
+panel-legacy_open_near_click = true
+panel-legacy_position = "auto"
+panel_open_near_click = true
+panel_placement = "attached"
+
+[plugin_settings."noctalia/mpvpaper"]
+auto_pause = "max"
+extract_last_frame = false
+picker_open_near_click = true
+video_directory = "/home/crasmerl/Videos/Fondos_Animados "
+
+[plugin_settings."noctalia/wallhaven"]
+api_key = ""
+download_dir = "/home/crasmerl/Imágenes/Fondos"
+
+[plugins]
+enabled = [
+    "noctalia/mpvpaper",
+    "h465855hgg/lyrics",
+    "alexander/screen-toolkit",
+    "yuuto/arch-updater",
+    "kenn/keybind-cheatsheet",
+    "dotnetrob/cat",
+    "mgeldi/pixel-shift",
+    "harveywuk/airpods",
+    "baizhu/input-echo-bar",
+    "noctalia/wallhaven"
+]
 
 [shell]
 corner_radius_scale = 2.0
@@ -143,28 +281,80 @@ input_borders = false
     polkit_placement = "attached"
     transparency_mode = "glass"
 
+    [shell.window_switcher]
+    mru = true
+    style = "compact"
+
 [theme]
+builtin = "Catppuccin"
+community_palette = "Catppuccin Frappe Peach"
+mode = "dark"
+source = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
+
+    [theme.templates]
+    builtin_ids = [ "btop", "ghostty" ]
+    enable_builtin_templates = true
 
 [wallpaper.default]
-path = "/home/crasmerl/Imágenes/Fondos/Adachi.Rei.full.4672443.jpg"
+path = "/home/crasmerl/Imágenes/Fondos/wallhaven-mlr7ky.jpg"
 
 [wallpaper.last]
-path = "/home/crasmerl/Imágenes/Fondos/Adachi.Rei.full.4672443.jpg"
+path = "/home/crasmerl/Imágenes/Fondos/wallhaven-mlr7ky.jpg"
+
+[wallpaper.monitors.DP-1]
+path = "/home/crasmerl/Imágenes/Fondos/wallhaven-mlr7ky.jpg"
+
+[wallpaper.monitors.DP-3]
+path = "/home/crasmerl/Imágenes/Fondos/wallhaven-mlr7ky.jpg"
 
 [wallpaper.monitors.eDP-1]
-path = "/home/crasmerl/Imágenes/Fondos/Adachi.Rei.full.4672443.jpg"
+path = "/home/crasmerl/Imágenes/Fondos/wallhaven-mlr7ky.jpg"
 
 [[wallpaper.favorite]]
 path = "/home/crasmerl/Imágenes/Fondos/background.png"
 
 [[wallpaper.favorite]]
+palette_source = "wallpaper"
 path = "/home/crasmerl/Imágenes/Fondos/adachirei.png"
+theme_mode = "dark"
+wallpaper_scheme = "m3-tonal-spot"
 
 [[wallpaper.favorite]]
+palette_source = "wallpaper"
 path = "/home/crasmerl/Imágenes/Fondos/teto_e_miku_dreamcore_wallpaper_pc_by_kasanetetobrasil_dm9afyy.png"
+theme_mode = "dark"
+wallpaper_scheme = "m3-tonal-spot"
 
 [[wallpaper.favorite]]
 palette_source = "wallpaper"
 path = "/home/crasmerl/Imágenes/Fondos/Adachi.Rei.full.4672443.jpg"
 theme_mode = "dark"
 wallpaper_scheme = "m3-tonal-spot"
+
+[widget.airpods]
+type = "harveywuk/airpods:airpods"
+
+[widget.bar]
+type = "baizhu/input-echo-bar:bar"
+
+[widget.cat]
+type = "dotnetrob/cat:cat"
+
+[widget.ps_center_l]
+type = "mgeldi/pixel-shift:spacer"
+
+[widget.ps_center_r]
+type = "mgeldi/pixel-shift:spacer"
+
+[widget.ps_end]
+type = "mgeldi/pixel-shift:spacer"
+
+[widget.spacer_2]
+type = "mgeldi/pixel-shift:spacer"
+
+[widget.wallhaven]
+type = "noctalia/wallhaven:wallhaven"
+
+[widget.widget]
+type = "h-jangra/keyviz:widget"

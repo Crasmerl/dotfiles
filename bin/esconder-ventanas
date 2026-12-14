@@ -76,7 +76,7 @@ clientes = j("clients")
 escondidas = [c for c in clientes if c["workspace"]["name"] == especial and c["mapped"]]
 
 def esconder():
-    ventanas = [c for c in clientes if c["workspace"]["id"] == ws and c["mapped"] and not c["pinned"]]
+    ventanas = [c for c in clientes if c["workspace"].get("id") == ws and c["mapped"] and not c["pinned"]]
     if not ventanas:
         return
     geo = {c["address"]: (*c["at"], *c["size"]) for c in ventanas if not c["floating"]}

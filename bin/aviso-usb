@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# aviso-usb: avisa al conectar o quitar un USB/SD, como en Windows.
+# Botones: Abrir (monta si hace falta y abre la carpeta) y Expulsar.
+# No monta nada por su cuenta y no hace caso a los discos internos.
+# Prueba: AVISO_USB_LOOP=1 aviso-usb  (acepta también discos virtuales)
+
+set -u
+RT="${XDG_RUNTIME_DIR:-/tmp}/aviso-usb"
+mkdir -p "$RT"
+
+# Una sola copia a la vez
+exec 9>"$RT/bloqueo"
+flock -n 9 || exit 0
+
+declare -A nombres
+
+dato() { # dato <salida de udisksctl info> <campo>
+    sed -n "s/^ *$2: *//p" <<<"$1" | head -1
+}
+
+punto_montaje() {
+    udisksctl info -b "$1" 2>/dev/null | sed -n 's/^ *MountPoints: *//p' | head -1
+}
+
+avisar() { # avisar <título> <texto> [acciones...]
+    local titulo=$1 texto=$2; shift 2
+    notify-send -a "Dispositivos" -i drive-removable-media -t 20000 "$@" -- "$titulo" "$texto"
+}
+
+abrir() {
+    local dev=$1 mp
+    mp=$(punto_montaje "$dev")
+    if [ -z "$mp" ]; then
+        if ! udisksctl mount -b "$dev" --no-user-interaction >/dev/null 2>"$RT/error"; then
+            avisar "No se pudo abrir" "$(head -c 200 "$RT/error")"
+            return
+        fi
+        mp=$(punto_montaje "$dev")
+    fi
+    [ -n "$mp" ] && setsid -f xdg-open "$mp" >/dev/null 2>&1
+}
+
+expulsar() {
+    local dev=$1 nombre=$2 unidad
+    sync
+    if [ -n "$(punto_montaje "$dev")" ] && \
+       ! udisksctl unmount -b "$dev" --no-user-interaction >/dev/null 2>"$RT/error"; then
+        avisar "No se puede expulsar" "$nombre está en uso. Cierra lo que lo tenga abierto."
+        return
+    fi
+    touch "$RT/expulsado-${dev##*/}"
+    unidad=$(udisksctl info -b "$dev" 2>/dev/null | sed -n "s/^ *Drive: *'\(.*\)'/\1/p")
+    # El apagado solo funciona en USB; en el lector SD falla y no pasa nada
+    [ -n "$unidad" ] && udisksctl power-off --object-path "$unidad" --no-user-interaction >/dev/null 2>&1
+    avisar "Ya puedes quitarlo" "$nombre se ha expulsado de forma segura."
+}
+
+conectado() { # conectado <sdb1>
+    local nombre_dev=$1 dev="/dev/$1" info="" i uso etiqueta tam modelo nombre accion
+
+    # Ya avisado: el sistema lo vuelve a analizar tras montar o desmontar
+    [ -n "${nombres[$nombre_dev]:-}" ] && return
+
+    case "$nombre_dev" in
+        loop*) [ -n "${AVISO_USB_LOOP:-}" ] || return ;;
+        zram*|ram*|dm-*|sr*) return ;;
+    esac
+
+    # El sistema tarda un momento en analizar el dispositivo
+    for i in 1 2 3 4 5 6 7 8; do
+        info=$(udisksctl info -b "$dev" 2>/dev/null)
+        [ "$(dato "$info" IdUsage)" = filesystem ] && break
+        sleep 0.5
+    done
+    [ "$(dato "$info" IdUsage)" = filesystem ] || return
+    [ "$(dato "$info" HintSystem)" = true ] && [ -z "${AVISO_USB_LOOP:-}" ] && return
+    [ "$(dato "$info" HintIgnore)" = true ] && return
+
+    etiqueta=$(dato "$info" IdLabel)
+    tam=$(numfmt --to=si --suffix=B --format='%.1f' "$(dato "$info" Size)" 2>/dev/null)
+    case "$nombre_dev" in mmcblk*) modelo="Tarjeta SD" ;; *) modelo="Dispositivo USB" ;; esac
+    nombre="${etiqueta:-$modelo}"
+    nombres[$nombre_dev]=$nombre
+
+    (
+        accion=$(avisar "$modelo conectado" "$nombre · $tam" --action=abrir=Abrir --action=expulsar=Expulsar --wait)
+        case "$accion" in
+            abrir) abrir "$dev" ;;
+            expulsar) expulsar "$dev" "$nombre" ;;
+        esac
+    ) 9>&- &
+}
+
+retirado() { # retirado <sdb1>
+    local nombre_dev=$1 tam
+    [ -n "${nombres[$nombre_dev]:-}" ] || return
+    # Si el dispositivo sigue ahí, solo se ha reanalizado: no se ha quitado
+    sleep 0.3
+    tam=$(dato "$(udisksctl info -b "/dev/$nombre_dev" 2>/dev/null)" Size)
+    [ "${tam:-0}" -gt 0 ] 2>/dev/null && return
+    if [ -e "$RT/expulsado-$nombre_dev" ]; then
+        rm -f "$RT/expulsado-$nombre_dev"
+    else
+        avisar "Dispositivo retirado" "${nombres[$nombre_dev]}"
+    fi
+    unset "nombres[$nombre_dev]"
+}
+
+# Escucha los cambios de udisks; si se corta, vuelve a empezar
+while true; do
+    gdbus monitor --system --dest org.freedesktop.UDisks2 --object-path /org/freedesktop/UDisks2 2>/dev/null |
+    while IFS= read -r linea; do
+        case "$linea" in
+            *ObjectManager.InterfacesAdded*block_devices/*)
+                d=${linea#*block_devices/}; conectado "${d%%\'*}" ;;
+            *ObjectManager.InterfacesRemoved*block_devices/*)
+                d=${linea#*block_devices/}; retirado "${d%%\'*}" ;;
+        esac
+    done
+    sleep 3
+done

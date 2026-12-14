@@ -1,0 +1,60 @@
+#!/bin/bash
+# Genera los colores de la app de YouTube (firefoxpwa) a partir de ~/.cache/wal/colors.json
+# (el mismo archivo que usa Pywalfox). Lo llama colores-fondo. Se aplica al abrir la app.
+PERFIL=~/.local/share/firefoxpwa/profiles/00000000000000000000000000
+[ -d "$PERFIL" ] || exit 0
+mkdir -p "$PERFIL/chrome"
+python3 - "$PERFIL/chrome/userContent.css" <<'PY'
+import json, os, sys
+c = json.load(open(os.path.expanduser('~/.cache/wal/colors.json')))['colors']
+def col(*ks, por_defecto):
+    for k in ks:
+        if c.get(k): return c[k]
+    return por_defecto
+fondo  = col('color0', por_defecto='#0f1417')
+capa   = col('color7', 'color8', por_defecto='#313539')
+texto  = col('color15', por_defecto='#dfe3e7')
+texto2 = col('color13', 'color5', por_defecto='#b6c9d8')
+acento = col('color10', 'color3', 'color4', por_defecto='#91cef4')
+acento2 = col('color5', 'color13', por_defecto=acento)
+css = f"""/* Generado por ~/.local/bin/colores-youtube: NO editar a mano */
+@-moz-document domain("youtube.com") {{
+  html, html[dark], [dark] {{
+    --yt-spec-base-background: {fondo} !important;
+    --yt-spec-raised-background: {fondo} !important;
+    --yt-spec-menu-background: {capa} !important;
+    --yt-spec-inverted-background: {texto} !important;
+    --yt-spec-general-background-a: {fondo} !important;
+    --yt-spec-general-background-b: {fondo} !important;
+    --yt-spec-general-background-c: {capa} !important;
+    --yt-spec-brand-background-solid: {fondo} !important;
+    --yt-spec-brand-background-primary: {fondo} !important;
+    --yt-spec-brand-background-secondary: {capa} !important;
+    --yt-spec-badge-chip-background: {capa} !important;
+    --yt-spec-additive-background: {capa} !important;
+    --yt-spec-10-percent-layer: {capa} !important;
+    --yt-spec-text-primary: {texto} !important;
+    --yt-spec-text-secondary: {texto2} !important;
+    --yt-spec-icon-active-other: {texto} !important;
+    --yt-spec-call-to-action: {acento} !important;
+    --yt-spec-themed-blue: {acento} !important;
+    --yt-spec-brand-link-text: {acento} !important;
+    --yt-spec-static-brand-red: {acento2} !important;
+    --yt-spec-brand-button-background: {acento2} !important;
+    --yt-spec-outline: {capa} !important;
+    --yt-spec-touch-response: {acento} !important;
+    --yt-spec-wordmark-text: {texto} !important;
+    scrollbar-color: {acento} {fondo};
+  }}
+  body, ytd-app, #background.ytd-masthead, ytd-mini-guide-renderer, tp-yt-app-drawer #contentContainer {{
+    background: {fondo} !important;
+  }}
+  ytd-thumbnail-overlay-resume-playback-renderer #progress,
+  .ytp-play-progress, .ytp-swatch-background-color, .ytp-volume-slider-handle {{
+    background: {acento} !important;
+  }}
+  ::selection {{ background: {acento}; color: {fondo}; }}
+}}
+"""
+open(sys.argv[1], 'w').write(css)
+PY

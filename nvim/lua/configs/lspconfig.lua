@@ -9,5 +9,6 @@ local servers = {
   "csharp_ls",
   "jsonls",
   "bashls",
+  "rust_analyzer",
 }
 vim.lsp.enable(servers)

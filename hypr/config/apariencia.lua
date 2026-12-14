@@ -49,6 +49,7 @@ hl.config({
     misc = {
         force_default_wallpaper = -1,
         disable_hyprland_logo   = true,
+        enable_anr_dialog       = false, -- sin aviso "no responde" (MH Wilds compilando shaders)
     },
 })
 
@@ -77,3 +78,11 @@ hl.animation({ leaf = "workspaces",       enabled = true, speed = 5,    bezier =
 hl.animation({ leaf = "workspacesIn",     enabled = true, speed = 5,    bezier = "bounce",       style = "slide" })
 hl.animation({ leaf = "workspacesOut",    enabled = true, speed = 3,    bezier = "quick",        style = "slide" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 5,    bezier = "bounce",       style = "slidevert" }) -- SUPER+S entra desde abajo
+
+-- Apps de XWayland (Steam y juegos) a resolución real, sin estirar: así no se ven pixeladas.
+-- Steam se agranda solo con STEAM_FORCE_DESKTOPUI_SCALING (en ~/.local/share/applications/steam.desktop)
+hl.config({
+    xwayland = {
+        force_zero_scaling = true,
+    },
+})

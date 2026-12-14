@@ -1,0 +1,5 @@
+{
+  "primary": "{{colors.primary.default.hex}}",
+  "primary_fixed": "{{colors.primary_fixed.default.hex}}",
+  "secondary": "{{colors.secondary.default.hex}}"
+}

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Traduce al español el texto de una zona de la pantalla que eliges con el ratón.
+# Atajo: SUPER+T. Captura con grim+slurp, lee el texto con tesseract y lo traduce
+# translategemma (Ollama, local). El resultado sale en una notificación y se copia
+# al portapapeles.
+
+MODELO="translategemma:4b"
+OLLAMA="http://localhost:11434/api/chat"
+IDIOMA_OCR="eng"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# 1. Elegir la zona (Esc para cancelar)
+zona=$(slurp -d -b '#00000066' -c '#39c5bbff' -w 2) || exit 0
+grim -g "$zona" "$tmp/zona.png" || exit 1
+
+# 2. Leer el texto: se amplía la imagen x2 para que tesseract lea mejor la letra pequeña del juego
+magick "$tmp/zona.png" -resize 200% -colorspace Gray "$tmp/ocr.png"
+texto=$(tesseract "$tmp/ocr.png" - -l "$IDIOMA_OCR" --psm 6 2>/dev/null \
+        | sed 's/[[:space:]]\+$//' | tr '\n' ' ' | sed 's/  \+/ /g; s/^ //; s/ $//')
+
+if [ -z "$texto" ]; then
+    notify-send -a "Traductor" -i accessories-dictionary "Traductor" "No he encontrado texto en esa zona."
+    exit 0
+fi
+
+notify-send -a "Traductor" -i accessories-dictionary -t 2000 "Traduciendo…"
+
+# 3. Traducir con translategemma
+prompt="You are a professional English (en) to Spanish (es) translator. Your goal is to accurately convey the meaning and nuances of the original English text while adhering to Spanish grammar, vocabulary, and cultural sensitivities. The text comes from the video game Final Fantasy XIV: keep proper names (people, places, skills, items) as they are. Produce only the Spanish translation, without any additional explanations or commentary. Please translate the following English text into Spanish:
+
+
+$texto"
+
+traduccion=$(jq -n --arg m "$MODELO" --arg p "$prompt" \
+        '{model: $m, stream: false, keep_alive: "5m", messages: [{role: "user", content: $p}]}' \
+    | curl -s --max-time 90 "$OLLAMA" -d @- | jq -r '.message.content // empty')
+
+if [ -z "$traduccion" ]; then
+    notify-send -a "Traductor" -u critical "Traductor" "No se pudo traducir (¿está Ollama encendido?)."
+    exit 1
+fi
+
+# 4. Mostrar en el recuadro propio (traductor-ventana), que crece según el texto.
+#    Más tiempo en pantalla cuanto más largo es (mínimo 10 s)
+segundos=$(( ${#traduccion} / 12 ))
+[ "$segundos" -lt 10 ] && segundos=10
+printf '%s' "$traduccion" | wl-copy
+~/.local/bin/traductor-ventana "$traduccion" "$texto" "$segundos" &

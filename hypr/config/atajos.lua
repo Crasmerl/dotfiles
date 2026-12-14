@@ -16,10 +16,14 @@ hl.bind(mainMod .. " + return",        hl.dsp.exec_cmd(terminal),    { descripti
 hl.bind(mainMod .. " + E",             hl.dsp.exec_cmd(fileManager), { description = "Abrir gestor de archivos" })
 hl.bind(mainMod .. " + space",         hl.dsp.exec_cmd(menu),        { description = "Lanzador de apps (wofi)" })
 hl.bind(mainMod .. " + SHIFT + E",     hl.dsp.exec_cmd("bemoji"),    { description = "Selector de emojis" })
-hl.bind(mainMod .. " + I",             hl.dsp.exec_cmd("kitty --class claude-code -e claude"), { description = "Abrir Claude Code" })
+hl.bind(mainMod .. " + I",             hl.dsp.exec_cmd("~/.local/bin/abrir-claude"), { description = "Abrir Claude Code" })
+hl.bind(mainMod .. " + A",             hl.dsp.exec_cmd("~/.local/bin/preguntar-claude"), { description = "Mandar un mensaje a Claude sin ir a su ventana" })
 hl.bind(mainMod .. " + B",             hl.dsp.exec_cmd(browser),     { description = "Abrir navegador" })
 hl.bind(mainMod .. " + C",             hl.dsp.exec_cmd("~/.local/bin/wofi-calculadora"),  { description = "Calculadora (wofi)" })
 hl.bind(mainMod .. " + SHIFT + V",     hl.dsp.exec_cmd("~/.local/bin/wofi-portapapeles"), { description = "Historial del portapapeles (wofi)" })
+hl.bind(mainMod .. " + T",             hl.dsp.exec_cmd("~/.local/bin/traducir-zona"),     { description = "Traducir una zona de la pantalla al español" })
+hl.bind(mainMod .. " + M",             hl.dsp.exec_cmd("~/.local/bin/musica"),            { description = "Música: rmpc + karaoke" })
+hl.bind(mainMod .. " + SHIFT + M",     hl.dsp.exec_cmd("~/.local/bin/karaoke-alternar"),  { description = "Música: esconder/enseñar karaoke" })
 
 -- 2. VENTANAS
 hl.bind(mainMod .. " + Q",             hl.dsp.window.close(),                     { description = "Cerrar ventana" })
@@ -31,6 +35,7 @@ hl.bind(mainMod .. " + right",         hl.dsp.focus({ direction = "r" }),       
 hl.bind(mainMod .. " + up",            hl.dsp.focus({ direction = "u" }),         { description = "Ir a la ventana de arriba" })
 hl.bind(mainMod .. " + down",          hl.dsp.focus({ direction = "d" }),         { description = "Ir a la ventana de abajo" })
 hl.bind(mainMod .. " + F",             hl.dsp.exec_cmd("~/.local/bin/ventanas-flotantes"), { description = "Todas flotantes / volver al mosaico" })
+hl.bind(mainMod .. " + SHIFT + F",     hl.dsp.window.fullscreen(),                { description = "Pantalla completa" })
 hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.swap({ direction = "l" }),   { description = "Intercambiar con la de la izquierda" })
 hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.swap({ direction = "r" }),   { description = "Intercambiar con la de la derecha" })
 hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.swap({ direction = "u" }),   { description = "Intercambiar con la de arriba" })
@@ -43,12 +48,10 @@ hl.bind(mainMod .. " + Tab",           hl.dsp.exec_cmd("noctalia msg window-swit
 hl.bind(mainMod .. " + SHIFT + Tab",   hl.dsp.window.cycle_next({ next = false }), { description = "Ventana anterior", repeating = true })
 
 -- 3. SISTEMA
-hl.bind(mainMod .. " + M",             hl.dsp.exit(),                                 { description = "Salir de Hyprland" })
-hl.bind(mainMod .. " + L",             hl.dsp.exec_cmd("noctalia msg session lock"), { description = "Bloquear pantalla" })
 
 -- 4. CAPTURAS
-hl.bind("PRINT",                       hl.dsp.exec_cmd("hyprshot -m output"), { description = "Captura de pantalla completa" })
-hl.bind("SHIFT + PRINT",               hl.dsp.exec_cmd("hyprshot -m region"), { description = "Captura de una zona" })
+hl.bind("PRINT",                       hl.dsp.exec_cmd("hyprshot -m output -o ~/Imágenes/Screenshots"), { description = "Captura de pantalla completa" })
+hl.bind("SHIFT + PRINT",               hl.dsp.exec_cmd("hyprshot -m region -o ~/Imágenes/Screenshots"), { description = "Captura de una zona" })
 
 -- 5. ESCRITORIOS
 -- (dos bucles separados para que la chuleta los junte en una fila "1-0")

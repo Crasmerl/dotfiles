@@ -2,7 +2,7 @@
 # Con background.png: todas las apps con sus colores de siempre.
 # Con cualquier otro fondo: kitty, btop, cava y GTK con los colores del fondo
 # (archivos que genera Noctalia desde ~/.config/noctalia/user-templates.toml).
-# Y también Firefox (Pywalfox), Discord (Vesktop), tmux (~/.config/tmux/colores-fondo.conf), Neovim (~/.config/nvim/colores-fondo.lua), el borde de las ventanas de Hyprland (colores-fondo.conf o .lua según la config) y wofi (enlace ~/.config/wofi/estilo-actual.css).
+# Y también Firefox (Pywalfox), Discord (Vesktop), tmux (~/.config/tmux/colores-fondo.conf), Neovim (~/.config/nvim/colores-fondo.lua), el borde de las ventanas de Hyprland (colores-fondo.conf o .lua según la config) y wofi (enlace ~/.config/wofi/estilo-actual.css) y VS Code (settings.json) y rmpc (themes/noctalia.ron).
 # Lo llaman los hooks de Noctalia (wallpaperChange con $1 = ruta; colorGeneration y startup sin nada).
 
 FONDO_FIJO="background.png"
@@ -62,6 +62,7 @@ if [ "$(basename "$fondo")" = "$FONDO_FIJO" ]; then
     sed -i '/^theme = "noctalia"/d' ~/.config/cava/config
     for v in 3 4; do sed -i '/noctalia\.css/d' ~/.config/gtk-$v.0/gtk.css; done
     poner_tema_gtk "$TEMA_GTK"
+    sed -i 's/^\(\s*theme: \)"noctalia"/\1"tema"/' ~/.config/rmpc/config.ron   # rmpc lo recarga solo
 else
     # --- Colores del fondo ---
     cp ~/.config/kitty/themes/noctalia.conf ~/.config/kitty/colores-fondo.conf
@@ -83,13 +84,36 @@ else
         grep -q 'noctalia\.css' ~/.config/gtk-$v.0/gtk.css || echo '@import url("noctalia.css");' >> ~/.config/gtk-$v.0/gtk.css
     done
     [ -d /usr/share/themes/$TEMA_GTK_FONDO ] && poner_tema_gtk "$TEMA_GTK_FONDO"
+    [ -f ~/.config/rmpc/themes/noctalia.ron ] && sed -i 's/^\(\s*theme: \)"tema"/\1"noctalia"/' ~/.config/rmpc/config.ron
 fi
 
 # Firefox (Pywalfox) y Discord (Vesktop): turquesa de siempre o colores del fondo
 APPS=~/.config/noctalia/colores-apps
 mkdir -p ~/.cache/wal ~/.config/vesktop/themes
 cp "$APPS/pywalfox-$tema_apps.json" ~/.cache/wal/colors.json 2>/dev/null
-cp "$APPS/discord-$tema_apps.css" ~/.config/vesktop/themes/colores-fondo.theme.css 2>/dev/null
+~/.local/bin/colores-youtube   # app de YouTube (firefoxpwa): mismos colores que Firefox
+cat "$APPS/discord-$tema_apps.css" "$APPS/discord-extra.css" > ~/.config/vesktop/themes/colores-fondo.theme.css 2>/dev/null
+
+# VS Code (Code - OSS): con el fondo, sus colores van en settings.json
+# (workbench.colorCustomizations); con background.png se quitan y queda Tokyo Night.
+# VS Code recarga settings.json solo, no hace falta reiniciarlo.
+python3 - "$tema_apps" "$APPS/vscode-fondo.json" <<'PYEOF'
+import json, os, sys
+ajustes = os.path.expanduser("~/.config/Code - OSS/User/settings.json")
+try:
+    d = json.load(open(ajustes))
+except Exception:
+    sys.exit(0)   # si no se puede leer (comentarios, etc.), no se toca
+claves = ("workbench.colorCustomizations", "editor.tokenColorCustomizations")
+for k in claves:
+    d.pop(k, None)
+if sys.argv[1] == "fondo":
+    try:
+        d.update(json.load(open(sys.argv[2])))
+    except Exception:
+        pass
+json.dump(d, open(ajustes, "w"), indent=4, ensure_ascii=False)
+PYEOF
 
 # Icono del prompt (Starship lee su config en cada prompt: no hace falta recargar)
 # Los fondos de Adachi Rei llevan su propio icono; el resto, el de siempre

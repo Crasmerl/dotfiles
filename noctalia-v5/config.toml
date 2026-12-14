@@ -5,7 +5,7 @@
 [shell]
 font_family = "SpaceMono Nerd Font"
 lang = "es"
-avatar_path = "/home/crasmerl/Descargas/lock.jpg"
+avatar_path = "/home/crasmerl/Imágenes/Varios/lock.jpg"
 settings_window_translucent = true   # ventana de Ajustes transparente (glass)
 
 [shell.panel]
@@ -70,7 +70,16 @@ glyph = "propeller"
 tooltip = "Ventiladores"
 
 [widget.ventiladores.actions]
-left = "exec ~/.local/bin/modo-silencioso toggle"
+left = "exec /home/crasmerl/.local/bin/modo-silencioso toggle"
+
+# Menú de la voz y el avatar de Claude
+[widget.rei]
+type = "custom_button"
+glyph = "robot"
+tooltip = "Rei"
+
+[widget.rei.actions]
+left = "exec /home/crasmerl/.local/bin/rei-menu"
 
 [widget.volume.actions]
 middle = "exec pwvucontrol || pavucontrol"
@@ -92,6 +101,7 @@ type = "kenn/keybind-cheatsheet:keybinds"
 type = "h465855hgg/lyrics:lyrics"
 hide_when_no_lyrics = true   # no mostrar "No lyrics available"
 hide_when_paused = true
+max_chars = 22               # ancho de la caja de letras (antes 35 = demasiado grande)
 
 [widget.fondo-video]
 type = "noctalia/mpvpaper:mpvpaper"
@@ -223,3 +233,10 @@ delay_ms = 300   # hay que dejar el ratón un momento en la esquina
 [hot_corners.top_left]
 action = "command"
 command = "/home/crasmerl/.local/bin/esconder-ventanas"
+
+[audio]
+enable_sounds = true
+enable_notification_sounds = true
+enable_volume_sounds = false
+enable_power_sounds = false
+enable_screenshot_sounds = false

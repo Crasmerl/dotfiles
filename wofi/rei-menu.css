@@ -1,0 +1,10 @@
+/* Menú compacto de rei-menu: los colores vienen del tema; aquí solo cambian los tamaños */
+@import url("file:///home/crasmerl/.config/wofi/estilo-actual.css");
+* { font-size: 13px; }
+window { padding: 0; border-radius: 10px; }
+#outer-box { margin: 0; padding: 3px; }
+#inner-box { margin: 0; padding: 0; }
+#scroll { margin: 0; padding: 0; }
+#entry { padding: 1px 4px; }
+#text { margin: 0 4px; }
+#input { margin: 0; padding: 0; min-height: 0; border: none; font-size: 1px; }

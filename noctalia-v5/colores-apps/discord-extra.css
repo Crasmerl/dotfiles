@@ -1,0 +1,103 @@
+
+/* ===== Extra del rice (se añade al final del tema; lo pega colores-fondo) ===== */
+
+/* Más hueco entre paneles: parecen tarjetas flotantes como en Noctalia */
+body {
+  --gap: 14px;
+}
+
+/* Esquinas más redondeadas */
+:root, html, body, .visual-refresh, .theme-dark {
+  --radius-sm: 8px !important;
+  --radius-md: 12px !important;
+  --radius-lg: 18px !important;
+}
+
+/* Borde del color de acento al pasar el ratón por un panel */
+:root {
+  --border-hover: color-mix(in srgb, var(--accent-1) 60%, transparent);
+}
+
+/* Botones, avatares de servidor y menús también redondeados */
+[class*="guildsnav"] [class*="wrapper"] [class*="childWrapper"],
+[class*="guildsnav"] [class*="blobContainer"] svg foreignObject {
+  border-radius: 14px !important;
+}
+[class*="menu_"], [class*="popout"], [class*="tooltip_"] {
+  border-radius: var(--radius-md) !important;
+}
+
+/* ===== 3. Fuente de kitty (SpaceMono Nerd Font) ===== */
+body {
+  --font: 'SpaceMono Nerd Font Propo';
+  --code-font: 'SpaceMono Nerd Font Mono';
+}
+
+/* ===== 6. Animaciones suaves ===== */
+/* Canales y DMs: se desplazan un poco a la derecha al pasar el ratón */
+[class*="sidebar_"] li[class*="containerDefault"] > div,
+[class*="privateChannels"] li[class*="channel_"] > div {
+  transition: transform 0.2s ease, background-color 0.2s ease !important;
+}
+[class*="sidebar_"] li[class*="containerDefault"]:hover > div,
+[class*="privateChannels"] li[class*="channel_"]:hover > div {
+  transform: translateX(4px);
+}
+/* Mensajes: el fondo aparece con fundido */
+[class*="messageListItem"] > [class*="message_"] {
+  transition: background-color 0.25s ease !important;
+}
+/* Iconos de servidores: crecen un poco */
+[class*="guildsnav"] [class*="listItem"] [class*="wrapper"] {
+  transition: transform 0.2s cubic-bezier(.34,1.56,.64,1) !important;
+}
+[class*="guildsnav"] [class*="listItem"] [class*="wrapper"]:hover {
+  transform: scale(1.08);
+}
+/* Menús y ventanitas aparecen con un pequeño fundido */
+[class*="menu_"], [class*="popout"] {
+  animation: rice-aparecer 0.15s ease-out;
+}
+@keyframes rice-aparecer {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ===== 7. Quitar botones de Nitro, regalos, stickers y tienda ===== */
+[class*="channelTextArea"] [class*="buttons"] [aria-label*="regalo" i],
+[class*="channelTextArea"] [class*="buttons"] [aria-label*="gift" i],
+[class*="channelTextArea"] [class*="buttons"] [aria-label*="sticker" i],
+[class*="channelTextArea"] [class*="buttons"] [aria-label*="Nitro" i],
+a[href="/store"], a[href="/shop"], a[href="/quest-home"],
+li:has(> div > a[href="/store"]), li:has(> div > a[href="/shop"]), li:has(> div > a[href="/quest-home"]),
+[class*="premiumTab"], [class*="nitroWheel"] {
+  display: none !important;
+}
+
+/* ===== 5. Toques de Miku ===== */
+
+/* Iconos de servidores: anillo turquesa Miku al pasar el ratón o al estar dentro */
+[class*="guildsnav"] [class*="listItem"] [class*="wrapper"] [class*="childWrapper"],
+[class*="guildsnav"] [class*="listItem"] [class*="wrapper"] img {
+  transition: box-shadow 0.2s ease !important;
+}
+[class*="guildsnav"] [class*="listItem"] [class*="wrapper"]:hover [class*="childWrapper"],
+[class*="guildsnav"] [class*="listItem"] [class*="wrapper"]:hover img,
+[class*="guildsnav"] [class*="listItem"] [class*="wrapper"][class*="selected"] [class*="childWrapper"],
+[class*="guildsnav"] [class*="listItem"] [class*="wrapper"][class*="selected"] img {
+  box-shadow: 0 0 0 2px #39C5BB, 0 0 10px #39C5BB88;
+  border-radius: 14px;
+}
+
+/* Barras de desplazamiento finas, turquesa con degradado a rojo Teto */
+::-webkit-scrollbar { width: 8px !important; height: 8px !important; }
+::-webkit-scrollbar-track { background: transparent !important; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #39C5BB, #E8344E) !important;
+  border-radius: 8px !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+}
+/* scrollbar-color en auto: si no, Chromium ignora el ::-webkit-scrollbar de arriba */
+[class*="scroller"] { scrollbar-color: auto !important; scrollbar-width: auto !important; }
+

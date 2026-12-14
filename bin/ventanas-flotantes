@@ -47,7 +47,7 @@ def batch(cmds):
 
 ws = j("activeworkspace")["id"]
 guardado = f"{RUN}/ventanas-flotantes-{ws}.json"
-ventanas = [c for c in j("clients") if c["workspace"]["id"] == ws and c["mapped"]]
+ventanas = [c for c in j("clients") if c["workspace"].get("id") == ws and c["mapped"]]
 activa = j("activewindow").get("address")
 
 def flotar():

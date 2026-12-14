@@ -55,7 +55,7 @@ hl.window_rule({
 hl.window_rule({
     name    = "kitty-transparente",
     match   = { class = "kitty" },
-    opacity = "0.88 0.80",
+    opacity = "0.88 0.65",
 })
 
 hl.window_rule({
@@ -78,3 +78,18 @@ hl.window_rule({
 -- fadeLayersIn/fadeLayersOut, en apariencia.lua)
 hl.layer_rule({ match = { namespace = "^(wofi)$" }, blur = true, ignore_alpha = 0.1, animation = "slide bottom" })
 hl.layer_rule({ match = { namespace = "^(swaync-control-center)$" }, animation = "slide right" })
+
+
+-- Vesktop (Discord) transparente con desenfoque, como kitty (2026-11-24)
+hl.window_rule({
+    name    = "vesktop-transparente",
+    match   = { class = "vesktop" },
+    opacity = "0.92 0.85",
+})
+
+-- VS Code (Code - OSS) transparente con desenfoque, como kitty (2026-12-01)
+hl.window_rule({
+    name    = "vscode-transparente",
+    match   = { class = "code-oss" },
+    opacity = "0.88 0.80",
+})

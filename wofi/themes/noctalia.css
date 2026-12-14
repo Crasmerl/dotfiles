@@ -2,16 +2,16 @@
 * {
   font-family: 'SpaceMono Nerd Font', monospace;
   font-size: 16px;
-  color: #e4e3d7;
+  color: #e0e2e8;
 }
 
 /* Window */
 window {
   margin: 0px;
   padding: 12px;
-  border: 2px solid #bdce80;
+  border: 2px solid #9ccbfb;
   border-radius: 12px;
-  background-color: rgba(19,20,13, 0.75);
+  background-color: rgba(16,20,24, 0.75);
 }
 
 /* Outer Box */
@@ -42,16 +42,16 @@ window {
 #input {
   margin: 4px 8px 10px 8px;
   padding: 8px 12px;
-  border: 1px solid #bdce80;
+  border: 1px solid #9ccbfb;
   border-radius: 8px;
-  color: #e4e3d7;
-  background-color: rgba(19,20,13, 0.6);
+  color: #e0e2e8;
+  background-color: rgba(16,20,24, 0.6);
   outline: none;
 }
 
 #input image {
   border: none;
-  color: #bdce80;
+  color: #9ccbfb;
 }
 
 #input * {
@@ -69,8 +69,8 @@ window {
 }
 
 #entry:selected {
-  background-color: rgba(189,206,128, 0.15);
-  border: 1px solid rgba(189,206,128, 0.5);
+  background-color: rgba(156,203,251, 0.15);
+  border: 1px solid rgba(156,203,251, 0.5);
   border-radius: 6px;
 }
 
@@ -78,18 +78,18 @@ window {
 #text {
   transition: color 180ms ease-out;
   margin: 2px 6px;
-  color: #e4e3d7;
+  color: #e0e2e8;
 }
 
 #entry:selected #text {
-  color: #d9eb99;
+  color: #cfe5ff;
 }
 
 #entry arrow {
   border: none;
-  color: #bdce80;
+  color: #9ccbfb;
 }
 
 #entry:drop(active) {
-  background-color: rgba(189,206,128, 0.3);
+  background-color: rgba(156,203,251, 0.3);
 }
